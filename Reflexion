@@ -1,0 +1,10 @@
+El nodo con más conexiones de salida es el que propagó la botnet dentro de la red. Lo que es cuántos arcos tiene, a dónde van y cuándo aparecieron.
+A dónde van: En una red de oficina, los equipos se conectan a servicios de afuera (correo, DNS, páginas web) y casi nunca entre ellos. En este caso, ningún otro equipo se conecta a otra IP interna aparte del servidor DHCP y de 10.164.212.1. 10.164.212.136 se conectó a las 254.
+
+Cuándo aparecieron: Al revisar las fechas, casi todos los arcos internos salen en menos de una hora del 16 de agosto, justo después de la infección:
+
+1. 13:00:47: pamela.reto.com se conectó por primera vez al C2 (200.83.108.203).
+2. De las 13:00:58 a las 13:43:12: pasa por la red de 10.164.212.1 a 10.164.212.254. Primero toca cada IP sin puerto, y a 108 de ellas también les intenta conectar por el puerto 135.
+3. 13:45: dos minutos después de que termina el escaneo, los primeros equipos nuevos contactan al C2. A las 16:40 ya lo habían contactado los 35.
+
+Con esto se puede concluir que 10.164.212.136 es el paciente cero: se infectó, se reportó con el C2, escaneó la red buscando equipos vulnerables y desde ahí el malware brincó al resto. Es el primer equipo que habría que aislar.
