@@ -1,10 +1,19 @@
-El nodo con más conexiones de salida es el que propagó la botnet dentro de la red. Lo que es cuántos arcos tiene, a dónde van y cuándo aparecieron.
-A dónde van: En una red de oficina, los equipos se conectan a servicios de afuera (correo, DNS, páginas web) y casi nunca entre ellos. En este caso, ningún otro equipo se conecta a otra IP interna aparte del servidor DHCP y de 10.164.212.1. 10.164.212.136 se conectó a las 254.
+El nodo que tuvo más conexiones de salida es el que propagó la botnet dentro de la red. Lo demostraron 3 cosas: Cuantos arcos tiene, a donde van y cuando es que aparecieron.
 
-Cuándo aparecieron: Al revisar las fechas, casi todos los arcos internos salen en menos de una hora del 16 de agosto, justo después de la infección:
+Cuantos arcos tiene: 10.164.212.136 tiene grado de salida 304, casi cuatro veces más que el segundo lugar (82). El resto de los equipos está entre 19 y 82.
+
+A donde van estos: En una red de oficina, los equipos se conectan a servicios de afuera como correo, DNS y páginas web y casi nunca entre ellos. En este caso, ningún otro equipo se conecta a otra IP interna aparte del servidor DHCP (10.164.212.172). 10.164.212.136 se conectó a las 254.
+
+Cuándo aparecieron: Cuando se revisaron las fechas, casi todos los arcos internos salen en menos de una hora del 16 de agosto, justo después de la infección:
 
 1. 13:00:47: pamela.reto.com se conectó por primera vez al C2 (200.83.108.203).
+
 2. De las 13:00:58 a las 13:43:12: pasa por la red de 10.164.212.1 a 10.164.212.254. Primero toca cada IP sin puerto, y a 108 de ellas también les intenta conectar por el puerto 135.
+
 3. 13:45: dos minutos después de que termina el escaneo, los primeros equipos nuevos contactan al C2. A las 16:40 ya lo habían contactado los 35.
 
-Con esto se puede concluir que 10.164.212.136 es el paciente cero: se infectó, se reportó con el C2, escaneó la red buscando equipos vulnerables y desde ahí el malware brincó al resto. Es el primer equipo que habría que aislar.
+Con esto podemos concluir que pamela.reto.com, que ese día tenía la IP 10.164.212.136, es el paciente 0: se infectó, se reportó con el C2, este escaneó la red buscando equipos que fueran vulnerables y desde ahí el malware se brincó al resto. Es el primer equipo que se debería de aislar.
+
+Importancia y eficiencia del grafo: Usar un grafo fue clave porque una botnet es un problema justamente de relaciones: quien se conecta con quién. Con las estructuras de las actividades anteriores solo contábamos eventos; con el grafo el grado de salida apunta directamente al equipo que propagó la infección. Además la lista de adyacencia es eficiente para esta red: entre 362 IPs hay 131,044 conexiones posibles, pero nada más existen 6,915 (el 5.28%). Una matriz guardaría todas las celdas vacías, mientras que la lista solo guarda los arcos que existen, y el grado de salida de cada nodo es simplemente el tamaño de su lista.
+
+Otros análisis posibles: Calcular el grado de entrada, que señala al C2 (200.83.108.203 recibe arcos de 120 IPs internas) hacer un recorrido BFS desde el paciente cero para ver hasta dónde es que pudo llegar la infección; y buscar algún nodo en el que el grado de entrada se dispare de golpe, que sería el objetivo del ataque de DDoS
